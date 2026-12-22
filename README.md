@@ -11,16 +11,17 @@ example in your application. This guide covers the supplied 0.16.0 worker-client
 ## Requirements
 
 - The SDK ZIP and matching Ring or Watch license supplied by Deepixel.
-- Python 3 for the included sample server.
+- Python 3 for the included sample server; no extra Python packages are needed.
 - A browser with camera access on localhost or an HTTPS host allowed by your license.
 
-SDK binaries and licenses are supplied separately from this repository.
+SDK binaries and licenses are supplied separately from this repository. Python
+only serves the sample files locally; the SDK runs in your browser.
 
 ## Run a sample
 
 1. **Extract the entire SDK ZIP.** Keep its files and folders together.
 2. **Open a terminal** in the extracted folder containing `serve.py`.
-3. **Start the server:**
+3. **Start the included server** from that folder:
 
    ```sh
    python3 serve.py
@@ -35,6 +36,8 @@ SDK binaries and licenses are supplied separately from this repository.
 You should see the camera image and colored pose axes when a pose is detected.
 Click **Stop** when finished or before switching products. Keep the server running
 and use the localhost address rather than opening the HTML file directly.
+Leave the terminal open while using the sample; press **Ctrl+C** there to stop
+the server. The sample's **Stop** button stops the camera, while the server stays running.
 
 ## Start with Watch
 
@@ -154,6 +157,18 @@ Expand only the section you need.
 
 Run the supplied sample first and change one thing at a time. Say whether it
 reproduces your application's failure when contacting support.
+
+### Python or server does not start
+
+- Check that Python 3 is installed: `python3 --version` on macOS/Linux, or
+  `py -3 --version` on Windows. For Windows setup problems, see the
+  [official Python instructions](https://docs.python.org/3/using/windows.html).
+- If Python cannot find `serve.py`, open the terminal in the extracted SDK folder
+  containing that file. The script is included in the SDK ZIP, not this guide repository.
+- If port 8000 is already in use, run `python3 serve.py --port 8001`
+  (Windows: `py -3 serve.py --port 8001`) and use the printed URLs on port 8001.
+- Run the supplied `serve.py`; it provides the file types and browser headers
+  used by the SDK samples. No `pip install` step is required.
 
 ### Camera does not start
 

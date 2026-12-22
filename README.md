@@ -3,9 +3,10 @@
 Run the camera sample, learn the supported controls, then use the complete
 example in your application. This guide covers the supplied 0.16.0 worker-client SDK.
 
-[Requirements](#requirements) · [Run a sample](#run-a-sample) ·
-[Supported controls](#supported-controls) · [Complete example](#complete-example) ·
-[Reference](#reference)
+**[Start with Watch](#start-with-watch)** · **[Start with Ring](#start-with-ring)**
+
+[Shared setup](#run-a-sample) · [Supported controls](#supported-controls) ·
+[Complete example](#complete-example) · [Reference](#reference)
 
 ## Requirements
 
@@ -26,15 +27,72 @@ SDK binaries and licenses are supplied separately from this repository.
    ```
 
    On Windows, use `py -3 serve.py`.
-4. **Open the sample** on the same computer:
-   - Ring: [http://localhost:8000/ring/index.html](http://localhost:8000/ring/index.html)
-   - Watch: [http://localhost:8000/watch/index.html](http://localhost:8000/watch/index.html)
+4. **Open your product sample** on the same computer using
+   [Watch](#start-with-watch) or [Ring](#start-with-ring) below.
 5. **Choose the matching License File, click Start and allow the camera.**
    Place your hand or wrist near the center of the camera view.
 
 You should see the camera image and colored pose axes when a pose is detected.
 Click **Stop** when finished or before switching products. Keep the server running
 and use the localhost address rather than opening the HTML file directly.
+
+## Start with Watch
+
+Complete the [shared setup](#run-a-sample), then open
+[http://localhost:8000/watch/index.html](http://localhost:8000/watch/index.html).
+Choose your **Watch license**, click **Start** and allow the camera.
+
+Keep your wrist clearly visible near the center of the image. When detected,
+the sample shows pose axes and Watch pose data.
+
+In your application, create a Watch client with the selected `licenseFile`:
+
+```js
+import createTrackingClient from './tracking-sdk/trackingClient.mjs';
+
+const watch = await createTrackingClient('watch');
+await watch.initialize(await licenseFile.text());
+await watch.setDetectionThreshold(0.57); // Supplied default; Watch only
+```
+
+The sample has Tracking and Smoothness controls. Detection threshold is available
+through the SDK method above and the [camera starter](#complete-example).
+Use the SDK result's `translation` and `quaternion` to position your item; see the
+API and rendering section under [Reference](#reference) for coordinate conventions.
+
+Continue with [supported controls](#supported-controls) and the
+[complete example](#complete-example).
+
+## Start with Ring
+
+Complete the [shared setup](#run-a-sample), then open
+[http://localhost:8000/ring/index.html](http://localhost:8000/ring/index.html).
+Choose your **Ring license**, click **Start** and allow the camera.
+
+Keep your hand and target finger clearly visible. The sample uses the ring finger
+by default and shows pose axes, Ring pose data and a mask when available.
+
+In your application, create a Ring client with the selected `licenseFile`:
+
+```js
+import createTrackingClient from './tracking-sdk/trackingClient.mjs';
+
+const ring = await createTrackingClient('ring');
+await ring.initialize(await licenseFile.text());
+await ring.setActiveFinger(3); // Ring finger (default)
+```
+
+Finger selection is an SDK method: **1 = index, 2 = middle, 3 = ring, 4 = little**.
+The supplied sample and camera starter use the default finger without a selector.
+Ring supports Tracking and Smoothness; detection threshold is Watch-only.
+
+Use `translation` and `quaternion` for the ring pose. For occlusion, check
+`maskValid` and follow the supplied `ring/ring.js` example for `maskData` and
+`maskInvMatrix`. Use the mask with its corresponding camera frame and pose.
+The camera starter displays pose data without a mask overlay.
+
+Continue with [supported controls](#supported-controls) and the
+[complete example](#complete-example).
 
 ## Supported controls
 
@@ -46,17 +104,17 @@ Start with these defaults.
 | **Smoothness** | 50 out of 100 | Higher values generally favor steadier movement over faster response. Level 0 still filters; use Tracking Off to compare raw output. |
 | **Detection threshold** | 0.57 | Watch only. A lower cutoff accepts weaker estimates and can add false poses; a higher cutoff can miss wrists or delay detection. It is not an accuracy percentage. |
 
-Your application uses the same controls through the client:
+Both products use the same Tracking and Smoothness methods:
 
 ```js
-// After creating and initializing a Watch client:
-await watch.setTrackingEnabled(true);
-await watch.setSmoothness(50);
-await watch.setDetectionThreshold(0.57); // Watch only
+// tracker is your initialized Ring or Watch client.
+await tracker.setTrackingEnabled(true);
+await tracker.setSmoothness(50);
 ```
 
-Ring uses the first two methods. Await each setting before sending the next
-frame. When Tracking is Off, a Smoothness change is saved for the next On.
+Watch threshold is shown in [Start with Watch](#start-with-watch).
+Await each setting before sending the next frame. When Tracking is Off, a
+Smoothness change is saved for the next On.
 The Watch threshold controls detection acceptance; it does not smooth a pose.
 
 ## Complete example
@@ -199,7 +257,7 @@ resolve from that package; keep the files together.
 | `await smoothness()` | Both | Native level. Alias: `getSmoothness()`. |
 | `await setDetectionThreshold(value)` | Watch | Finite number clamped to 0–1; default 0.57. Nonfinite values reject. |
 | `await detectionThreshold()` | Watch | Initial confidence cutoff. |
-| `await setActiveFinger(finger)` | Ring | Native finger ID, integer 1–4. Invalid values reject. |
+| `await setActiveFinger(finger)` | Ring | 1 = index, 2 = middle, 3 = ring (default), 4 = little. Invalid values reject. |
 | `await resetTracking()` | Both | Explicit native reset; not needed on each ordinary missed frame. |
 
 See [the supported controls](#supported-controls) for their behavior.

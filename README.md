@@ -6,6 +6,7 @@ example in your application. This guide covers the supplied 0.16.0 worker-client
 **[Start with Watch](#start-with-watch)** · **[Start with Ring](#start-with-ring)**
 
 [Shared setup](#run-a-sample) · [Supported controls](#supported-controls) ·
+[Read the pose](#read-translation-and-quaternion) ·
 [Complete example](#complete-example) · [Reference](#reference)
 
 ## Requirements
@@ -65,8 +66,8 @@ await watch.setDetectionThreshold(0.57); // Supplied default; Watch only
 
 The sample has Tracking and Smoothness controls. Detection threshold is available
 through the SDK method above and the [camera starter](#complete-example).
-Use the SDK result's `translation` and `quaternion` to position your item; see the
-API and rendering section under [Reference](#reference) for coordinate conventions.
+Follow [Read translation and quaternion](#read-translation-and-quaternion) to get
+the Watch pose from each processed frame.
 
 Continue with [supported controls](#supported-controls) and the
 [complete example](#complete-example).
@@ -94,7 +95,8 @@ Finger selection is an SDK method: **1 = index, 2 = middle, 3 = ring, 4 = little
 The supplied sample and camera starter use the default finger without a selector.
 Ring supports Tracking and Smoothness; detection threshold is Watch-only.
 
-Use `translation` and `quaternion` for the ring pose. For occlusion, check
+Follow [Read translation and quaternion](#read-translation-and-quaternion) to get
+the Ring pose from each processed frame. For occlusion, check
 `maskValid` and follow the supplied `ring/ring.js` example for `maskData` and
 `maskInvMatrix`. Use the mask with its corresponding camera frame and pose.
 The camera starter displays pose data without a mask overlay.
@@ -124,6 +126,45 @@ Watch threshold is shown in [Start with Watch](#start-with-watch).
 Await each setting before sending the next frame. When Tracking is Off, a
 Smoothness change is saved for the next On.
 The Watch threshold controls detection acceptance; it does not smooth a pose.
+
+## Read translation and quaternion
+
+Both Ring and Watch return their pose from **`await tracker.processFrame(...)`**.
+Read **`result.translation`** and **`result.quaternion`** when `result.detected`
+is true. The worker client provides these result fields directly.
+
+Here, `tracker` is your initialized `ring` or `watch` client. `imageData` is fresh
+RGBA `ImageData` captured from your camera canvas, and `mediaTime` is that video
+frame's capture time in seconds from `requestVideoFrameCallback`.
+
+```js
+const result = await tracker.processFrame({
+  buffer: imageData.data.buffer,
+  width: imageData.width,
+  height: imageData.height,
+  timestamp: Math.round(mediaTime * 1000) + 1,
+});
+
+if (result === null) {
+  // Ignore a result invalidated by a settings/session change; submit a fresh frame.
+} else if (!result.detected) {
+  // No valid pose: hide the virtual item for this frame.
+} else {
+  const [x, y, z] = result.translation;
+  const [qx, qy, qz, qw] = result.quaternion;
+  console.log('Translation:', x, y, z);
+  console.log('Quaternion:', qx, qy, qz, qw);
+  // Apply this pose with the camera image submitted above.
+}
+```
+
+Translation order is **X, Y, Z**; quaternion order is **X, Y, Z, W**. Results use
+OpenCV coordinates (X right, Y down, Z forward). See the API and rendering section
+under [Reference](#reference) when converting to your renderer's coordinates.
+
+Await each frame result before submitting the next frame, and capture fresh
+pixels for each call. The [complete example](#complete-example) includes camera
+capture and scheduling. Pose arrays are empty when detection fails.
 
 ## Complete example
 
@@ -299,14 +340,8 @@ See [the supported controls](#supported-controls) for their behavior.
 
 ### Process a frame
 
-```js
-const result = await tracker.processFrame({
-  buffer: ownedRgbaBuffer,
-  width,
-  height,
-  timestamp: captureMilliseconds,
-});
-```
+See [Read translation and quaternion](#read-translation-and-quaternion) for a
+frame submission and pose-reading example.
 
 | Field | Contract |
 | --- | --- |

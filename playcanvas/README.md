@@ -2,7 +2,7 @@
 
 > **Legacy PlayCanvas wrapper:** this page uses `DPStyleARWebLive` and the
 > `stylearweblivesdk` bundle. For the current Ring/Watch module-worker SDK,
-> start with the [Web SDK tutorials](../docs/web-sdk/README.md).
+> start with the [Web SDK guide](../README.md).
 > Keep the two integration paths separate.
 
 

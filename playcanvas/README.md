@@ -6,7 +6,6 @@
 > Keep the two integration paths separate.
 
 
-> Creator: <honami82@deepixel.xyz>  
 > Date: 2024/07/10
 > Update: 2026/05/20
 

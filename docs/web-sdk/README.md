@@ -1,44 +1,25 @@
 # Ring and Watch Web SDK
 
-[Tutorial home](../../README.md) · [Next: run a sample](getting-started.md)
+[Repository home](../../README.md)
 
-The current SDK processes camera frames in a module worker and returns native
-tracking results to your application. Choose Ring or Watch, initialize it with
-a matching license and send one frame at a time.
+Follow these three pages in order. Start with the supplied defaults; you can
+explore the reference after the camera works.
 
-| Tutorial | What you will learn |
+1. **[Run a sample](getting-started.md)** — extract the SDK and start the camera.
+2. **[Learn the three controls](controls.md)** — understand what each setting changes.
+3. **[Use the complete example](integration.md)** — add a working camera example to your app.
+
+## Optional reference
+
+| When you need to… | Read |
 | --- | --- |
-| [Run your first sample](getting-started.md) | Package layout, localhost setup and licenses |
-| [Integrate the client](integration.md) | Lifecycle, frame buffers, timestamps and rendering |
-| [Tracking, Smoothness and threshold](controls.md) | Setting semantics and method calls |
-| [API reference](api-reference.md) | Methods, input/output fields and errors |
-| [Migrate an older integration](migration.md) | Differences from older wrappers |
-| [Troubleshooting](troubleshooting.md) | Checks before changing your integration |
-| [Camera starter](../../examples/README.md) | A complete camera and pose example |
+| Check package files, API versions or model compatibility | [SDK package reference](package-reference.md) |
+| Tune settings or understand ROI and framing | [Control behavior and tuning](controls-reference.md) |
+| Connect poses to your renderer | [Frame processing and rendering](integration-reference.md) |
+| Look up a method or result field | [API reference](api-reference.md) |
+| Update an older integration | [Migration guide](migration.md) |
+| Resolve a camera, license or detection problem | [Troubleshooting](troubleshooting.md) |
 
-## Baseline settings
-
-| Setting | Supplied default | Applies to |
-| --- | --- | --- |
-| Tracking | On | Ring and Watch |
-| Smoothness | 50 | Ring and Watch |
-| Initial detection confidence | 0.57 | Watch |
-| Initial search crop | Centered | Watch |
-| Public wrist ROI | Scale 1, X offset 0, Y offset 0 | Watch |
-
-Start here and adjust one control at a time. Settings are not accuracy guarantees.
-Framing, visibility and pose affect detection; some frames can return no valid
-pose. Tracking Off continues live inference. Smoothness changes native temporal
-behavior; confidence changes the initial acquisition cutoff. Neither setting
-changes the trained model. Read [the control guide](controls.md) before tuning.
-
-## Scope
-
-These pages target the supplied 0.16.0 worker-client delivery containing
-`trackingClient.mjs`, `trackingWorker.mjs` and `stylearTrackingSdk.mjs`, with native
-Ring API 2 / Watch API 8 and the 0.57 Watch default. The delivery manifest
-identifies its exact files. These examples do not establish physical-device
-performance or promise detection in every recording.
-
-Applications using `DPStyleARWebLive` should use the
-[legacy PlayCanvas guide](../../playcanvas/README.md) until migrating.
+These pages cover the supplied 0.16.0 worker-client delivery with native Ring
+API 2 / Watch API 8. Existing `DPStyleARWebLive` apps have a separate
+[PlayCanvas guide](../../playcanvas/README.md).

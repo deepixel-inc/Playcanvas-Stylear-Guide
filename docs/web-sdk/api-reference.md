@@ -1,6 +1,6 @@
 # Worker-client API reference
 
-[Tutorial home](README.md) · [Previous: controls](controls.md) ·
+[Tutorial home](README.md) · [Complete example](integration.md) ·
 [Next: migration](migration.md)
 
 This reference covers the current `trackingClient.mjs`. For `DPStyleARWebLive`,
@@ -41,7 +41,7 @@ Do not substitute `modelUrl` with a bundle from an unrelated license/SDK package
 | `await setActiveFinger(finger)` | Ring | Native finger ID, integer 1–4. Invalid values reject. |
 | `await resetTracking()` | Both | Explicit native reset; not needed on each ordinary missed frame. |
 
-See [control semantics](controls.md) before wiring sliders and switches.
+See [control semantics](controls-reference.md) before wiring sliders and switches.
 
 ## Process a frame
 
@@ -80,7 +80,7 @@ Native errors reject. Use fresh owned pixel buffers for subsequent calls.
 
 The adapter preserves other native fields/diagnostics. The pose arrays above
 are JavaScript-owned snapshots. See the
-[coordinate rules](integration.md#coordinate-conventions).
+[coordinate rules](integration-reference.md#coordinate-conventions).
 
 ## Advanced profiles
 

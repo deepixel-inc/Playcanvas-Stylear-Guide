@@ -1,63 +1,25 @@
-# StyleAR SDK tutorials
+# StyleAR Ring and Watch SDK
 
-Learn to integrate StyleAR Ring and Watch into a browser application. Start with
-the supplied camera samples, understand the settings, then connect the SDK output
-to your renderer.
+Get a camera sample running, learn its controls, then use the complete example
+in your application.
 
-## Choose your integration
+You need the SDK ZIP and matching product license supplied by Deepixel, Python 3
+and a browser with camera access. SDK binaries and licenses are supplied separately.
 
-| Your package or application | Start here |
-| --- | --- |
-| Current SDK containing `tracking-sdk/trackingClient.mjs` | [Web SDK tutorials](docs/web-sdk/README.md) |
-| Existing PlayCanvas app using `DPStyleARWebLive` / `stylearweblivesdk` | [Legacy PlayCanvas guide](playcanvas/README.md) |
-| Updating an older integration | [Migration guide](docs/web-sdk/migration.md) |
+## Start here
 
-The current tutorials cover the supplied **0.16.0 worker-client delivery** with
-native Ring API 2 / Watch API 8 and Watch confidence default **0.57**. An older
-package can carry the same delivery version: check its manifest and APIs using
-the [package checklist](docs/web-sdk/getting-started.md#check-your-package).
+1. **[Run a sample](docs/web-sdk/getting-started.md)** — five steps to a working camera.
+2. **[Learn the three controls](docs/web-sdk/controls.md)** — Tracking, Smoothness and Watch detection threshold.
+3. **[Use the complete example](docs/web-sdk/integration.md)** — copy, run and adapt a working camera application.
 
-## Learn the current Web SDK
+These tutorials use the current worker client, `tracking-sdk/trackingClient.mjs`.
+Existing `DPStyleARWebLive` applications can use the
+[PlayCanvas guide](playcanvas/README.md) or [migration guide](docs/web-sdk/migration.md).
 
-1. **[Run your first sample](docs/web-sdk/getting-started.md)** — extract, serve,
-   select your license and start the camera.
-2. **[Integrate the worker client](docs/web-sdk/integration.md)** — lifecycle,
-   frames, poses and rendering.
-3. **[Understand the controls](docs/web-sdk/controls.md)** — Tracking,
-   Smoothness and Watch detection threshold.
-4. **[Look up the API](docs/web-sdk/api-reference.md)** — methods, input/output
-   fields and errors.
-5. **[Troubleshoot](docs/web-sdk/troubleshooting.md)** — camera, licensing,
-   loading and tracking problems.
+## Reference when you need it
 
-For a complete camera example, use the [runnable starter](examples/README.md).
-It displays native pose data and exposes the three controls. The supplied Ring
-and Watch samples also demonstrate pose axes and product-specific presentation.
-
-```mermaid
-flowchart LR
-    A[Camera frame and capture time] --> B[Module worker]
-    B --> C[Native SDK]
-    C --> D[Pose and camera information]
-    A --> E[Retained camera frame]
-    D --> F[Your renderer]
-    E --> F
-```
-
-## What you need
-
-- The matched SDK package and product license supplied by Deepixel.
-- Python 3 for the included local sample server.
-- A browser with camera access on localhost or an HTTPS host allowed by the license.
-
-This repository contains documentation and example application code. SDK
-binaries, encrypted model bundles and product licenses are supplied separately.
-Keep the runtime, workers and models from your SDK package together.
-
-## Existing PlayCanvas users
-
-The [PlayCanvas setup guide](playcanvas/README.md) and its
-[generated wrapper API reference](api-reference/index.md) remain available.
-They describe the `DPStyleARWebLive` integration. The current worker client has
-its own [API reference](docs/web-sdk/api-reference.md) and lets your application
-own camera capture and rendering.
+- [SDK package and compatibility](docs/web-sdk/package-reference.md)
+- [Control behavior and tuning](docs/web-sdk/controls-reference.md)
+- [Frame processing and rendering](docs/web-sdk/integration-reference.md)
+- [API reference](docs/web-sdk/api-reference.md)
+- [Troubleshooting](docs/web-sdk/troubleshooting.md)

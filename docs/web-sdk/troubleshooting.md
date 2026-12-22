@@ -22,7 +22,7 @@ separate checks.
 The compatible v3 and corresponding v5 bundles in this delivery contain the same
 trained models; their licensing/data packaging differs. Switching packaging alone
 does not improve the detector. See the
-[model explanation](getting-started.md#understand-v3-and-v5-model-data).
+[model explanation](package-reference.md#understand-v3-and-v5-model-data).
 
 ## Worker, JavaScript or WASM fails to load
 

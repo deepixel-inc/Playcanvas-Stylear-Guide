@@ -39,6 +39,11 @@ and use the localhost address rather than opening the HTML file directly.
 Leave the terminal open while using the sample; press **Ctrl+C** there to stop
 the server. The sample's **Stop** button stops the camera, while the server stays running.
 
+The SDK snippets below are browser JavaScript modules. Keep your application
+module beside `tracking-sdk/` for the import path shown. Run initialization after
+the user selects a license; `licenseFile` is the selected browser `File` from the
+input's `files[0]`. The [complete example](#complete-example) handles this flow.
+
 ## Start with Watch
 
 Complete the [shared setup](#run-a-sample), then open
@@ -244,13 +249,28 @@ contents out of public issues.
 
 ### Create a client
 
+Load your application module from the page, for example
+`<script type="module" src="./app.mjs"></script>`, with `app.mjs` beside
+`tracking-sdk/`.
+
 ```js
 import createTrackingClient from './tracking-sdk/trackingClient.mjs';
 const tracker = await createTrackingClient('watch'); // 'ring' or 'watch'
 ```
 
-It loads a real module worker and the matched packaged SDK. Worker/model URLs
-resolve from that package; keep the files together.
+`createTrackingClient()` loads the worker and SDK and returns a client. Next,
+await `initialize()` with the selected license text before submitting frames.
+Your application supplies the camera and sends frames using `processFrame()`.
+Keep the supplied SDK files together.
+
+For a file input with `id="licenseFile"`, obtain the selected `File` after selection:
+
+```js
+const licenseFile = document.querySelector('#licenseFile').files[0];
+if (!licenseFile) throw new Error('Choose the matching product license first.');
+```
+
+Use `await tracker.initialize(await licenseFile.text())` with your created client.
 
 ### Lifecycle
 

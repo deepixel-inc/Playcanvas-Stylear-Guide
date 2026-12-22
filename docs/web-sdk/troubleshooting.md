@@ -19,10 +19,8 @@ Check the product, permitted host and license expiry. Keep the supplied matching
 model/runtime bundle. License validation and model-data compatibility are
 separate checks.
 
-The compatible v3 and corresponding v5 bundles in this delivery contain the same
-trained models; their licensing/data packaging differs. Switching packaging alone
-does not improve the detector. See the
-[model explanation](package-reference.md#understand-v3-and-v5-model-data).
+Use the model files supplied for your SDK and license. See the
+[package compatibility note](package-reference.md#understand-v3-and-v5-model-data).
 
 ## Worker, JavaScript or WASM fails to load
 
@@ -36,32 +34,28 @@ models and product licenses are supplied separately.
 
 ## Camera runs but the wrist is not acquired
 
-Try a clear view, even lighting and the wrist near the center. The current Watch
-initial search is centered. Edge/lower-frame wrists and some poses can fail
-acquisition even when visible. Higher Smoothness cannot recover an undetected
-wrist.
+Keep the wrist clearly visible near the center of the image, with even lighting.
+Higher Smoothness cannot recover an undetected wrist.
 
-Begin with defaults. Confidence trades acquisition against weak/false estimates;
-lowering it does not guarantee the correct pose. Include the framing/settings
-and whether the supplied sample reproduces the miss in your report.
+Start with the supplied defaults. Include the camera framing and whether the
+supplied sample reproduces the miss when contacting support.
 
 ## Pose jitters, lags or drifts relative to the background
 
-Compare Tracking On/Off on the same input. Off continues raw live inference;
-Smoothness 0 still filters. Higher Smoothness generally favors stability at a
-response cost.
+Check [Tracking and Smoothness](controls.md). Higher Smoothness generally
+favors stability at a response cost.
 
 Use fresh decoded frames, capture timestamps and one frame in flight. Display the
 frame used for each result rather than a continuously advancing video background.
-Convert poses once. Avoid adding a renderer smoother over native filtering.
+Follow the [coordinate conventions](integration-reference.md#coordinate-conventions)
+when connecting the output to your renderer.
 
 ## Ring mask looks wrong
 
 Check native mask validity and use the supplied Ring sample as the reference.
 Retain the last completed camera/mask pair while waiting, then replace or clear
 it with the next result. Assigning visible canvas dimensions clears it, even
-when the dimensions are unchanged. The current SDK does not expose the old
-mask-sensitivity setter.
+when the dimensions are unchanged.
 
 ## Expected API is missing
 
@@ -77,7 +71,3 @@ browser/device/OS, full error and reproduction steps, and your Tracking,
 Smoothness and Watch confidence settings. Say whether the supplied sample also
 fails. Share recordings only through an agreed support channel; keep license
 contents out of public issues.
-
-A diagnostic pose or output count is not ground-truth physical accuracy. Keep
-failed frames visible in comparisons so missed detections are not hidden by
-smoother accepted poses.

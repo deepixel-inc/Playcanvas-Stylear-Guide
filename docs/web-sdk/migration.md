@@ -30,25 +30,16 @@ Identify the package before copying code. These paths use different APIs:
 | Wrapper captures/composites scene | Application captures/renders; worker returns native results |
 | `grab()` then `process()` | Capture owned pixels and call `processFrame({buffer, width, height, timestamp})` |
 | `updateItem()` / `render()` | Present your retained frame with the corresponding result |
-| Per-flag filtering/application smoothing | Native `setTrackingEnabled()` / `setSmoothness()` |
-| Old Ring mask-sensitivity setter | Not exposed in the current public SDK; use native masks and the supplied sample |
 
 The wrapper's lifecycle and scene-compositing methods are not worker-client
 methods. Its generated reference does not describe the worker API. Keep old
 integrations on matching documentation during migration.
 
-## Check behavior as well as method names
+## Verify your integration
 
-The current supplied Watch delivery defaults to 0.57 confidence, centered initial
-ROI and native Tracking On/Smoothness 50. Earlier deliveries may have different
-acquisition behavior even with the same version label. Compare your app with the
-supplied sample on the same recording, framing and settings.
+Run the supplied sample first, then compare it with your application using the
+same product, license and camera framing. Start with Tracking On, Smoothness 50
+and the Watch threshold at 0.57.
 
-A threshold change does not guarantee the detection coverage of an older tracker.
-Do not reset on every miss or add a second smoother to hide an integration
-mismatch. See [controls](controls.md) and [troubleshooting](troubleshooting.md).
-
-Historical email advice about input resolution, optional smoothing, automatic
-wrapper lifecycle and old mask setters applies to its original revision. Use the
-current package's frame contract and lifecycle for the worker client. The RGBA
-camera starter is a functional example, not an optimal mobile throughput claim.
+Use the [documented controls](controls.md) and the matching SDK package. For
+errors, see [troubleshooting](troubleshooting.md).

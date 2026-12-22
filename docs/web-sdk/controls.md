@@ -11,8 +11,8 @@ Start with these defaults and change one control at a time.
 | **Smoothness** | 50 out of 100 | Higher values generally favor steadier movement over faster response. Level 0 still filters; use Tracking Off to compare raw output. |
 | **Detection threshold** | 0.57 | Watch only. A lower cutoff accepts weaker estimates and can add false poses; a higher cutoff can miss wrists or delay detection. It is not an accuracy percentage. |
 
-Try Tracking Off and On first. Then leave it On and adjust Smoothness. Keep the
-Watch threshold at **0.57** while learning; it does not smooth a pose.
+Use the defaults to get started. The Watch threshold controls detection
+acceptance; it does not smooth a pose.
 
 Your application uses the same controls through the client:
 
@@ -27,7 +27,7 @@ Ring uses the first two methods. Await each setting before sending the next
 frame. When Tracking is Off, a Smoothness change is saved for the next On.
 
 If a wrist is not detected, move it toward the center and keep it visible.
-Smoothness cannot recover a wrist that was never detected. See
-[control behavior and framing](controls-reference.md) for tuning details.
+Smoothness cannot recover a wrist that was never detected. For problems, see
+[troubleshooting](troubleshooting.md).
 
 **Next: [use the complete example](integration.md).**

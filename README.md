@@ -19,7 +19,6 @@ Existing `DPStyleARWebLive` applications can use the
 ## Reference when you need it
 
 - [SDK package and compatibility](docs/web-sdk/package-reference.md)
-- [Control behavior and tuning](docs/web-sdk/controls-reference.md)
 - [Frame processing and rendering](docs/web-sdk/integration-reference.md)
 - [API reference](docs/web-sdk/api-reference.md)
 - [Troubleshooting](docs/web-sdk/troubleshooting.md)

@@ -14,7 +14,6 @@ explore the reference after the camera works.
 | When you need to… | Read |
 | --- | --- |
 | Check package files, API versions or model compatibility | [SDK package reference](package-reference.md) |
-| Tune settings or understand ROI and framing | [Control behavior and tuning](controls-reference.md) |
 | Connect poses to your renderer | [Frame processing and rendering](integration-reference.md) |
 | Look up a method or result field | [API reference](api-reference.md) |
 | Update an older integration | [Migration guide](migration.md) |

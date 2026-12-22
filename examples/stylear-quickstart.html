@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StyleAR SDK — camera starter</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f5f7fb;color:#14243c;font:16px/1.65 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:38px 24px}h1{font-size:2rem;line-height:1.2;letter-spacing:-.04em}p{color:#52647e}code{font-family:ui-monospace,monospace;font-size:.9em}.controls{display:flex;gap:18px;flex-wrap:wrap;align-items:end;padding:22px;border:1px solid #dce3ed;background:#fff;border-radius:9px}.controls>label{display:grid;gap:7px;font-size:.9rem;flex:1;min-width:170px}.controls>label.check{display:flex;align-items:center;min-width:140px;flex:0 1 150px;padding-bottom:10px}input,select,button{font:inherit}select,input[type=file]{max-width:100%;background:#fff;border:1px solid #c9d4e5;border-radius:5px;padding:8px}input[type=range]{accent-color:#2255d5}input[type=checkbox]{accent-color:#2255d5;width:19px;height:19px}button{border:0;border-radius:5px;padding:11px 18px;background:#2255d5;color:#fff;cursor:pointer}button:disabled{opacity:.5;cursor:default}#stop{background:#e8edf6;color:#324f7f}.actions{display:flex;align-items:center;gap:12px;margin:20px 0}#status{font-size:.9rem;color:#5d6f8a;margin-left:4px}#status.error{color:#ac3226}.output{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#14243c;border-radius:8px}pre{margin:0;background:#14243c;color:#c9dcff;border-radius:8px;padding:20px;min-height:200px;white-space:pre-wrap;overflow-wrap:anywhere;font:.875rem/1.8 ui-monospace,monospace}.note{font-size:.9rem}a{color:#2255d5}.tag{font-size:.875rem;color:#2255d5;font-weight:650}input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #df6946;outline-offset:3px}video{display:none}@media(max-width:700px){.output{grid-template-columns:1fr}.controls{padding:18px}.controls>label{flex-basis:100%}main{padding:26px 18px}h1{font-size:1.7rem}}
+</style>
+</head>
+<body><main>
+<span class="tag">STYLEAR · WEB SDK 0.16.0</span><h1>Your first camera integration</h1>
+<p>Place this file beside <code>serve.py</code> in the extracted SDK package. Run <code>python3 serve.py</code> and open <code>http://localhost:8000/stylear-quickstart.html</code>. Choose a product and its matching license, then start the camera.</p>
+<div class="controls">
+ <label>Product<select id="product"><option value="watch">Watch</option><option value="ring">Ring</option></select></label>
+ <label>Matching license file<input id="license" type="file" accept=".lic,text/plain"></label>
+ <label class="check"><input id="tracking" type="checkbox" checked>Tracking On</label>
+ <label>Smoothness <output id="smoothnessValue">50</output><input id="smoothness" type="range" min="0" max="100" value="50"></label>
+ <label id="thresholdControl">Watch threshold <output id="thresholdValue">0.57</output><input id="threshold" type="range" min="0" max="1" step=".01" value=".57"></label>
+</div>
+<div class="actions"><button id="start">Start camera</button><button id="stop" disabled>Stop</button><span id="status" role="status" aria-live="polite">Ready</span></div>
+<div class="output"><canvas id="preview" width="640" height="480" aria-label="Camera frame paired with the latest SDK result"></canvas><pre id="result" aria-label="Native pose output">Start the camera to inspect the native result.</pre></div>
+<p class="note">This example displays camera frames and native pose data. It does not render jewelry. Tracking Off keeps inference running; Smoothness is saved for the next On. Threshold is a Watch control. The selected license is passed to the SDK for initialization; use the license supplied for your product and host.</p>
+<video id="video" autoplay playsinline muted></video>
+</main>
+<script type="module">
+// This file expects the original, complete SDK in ./tracking-sdk/.
+// Every setting is forwarded to native through the real worker client.
+const el = id => document.getElementById(id);
+const video = el('video');
+const canvas = el('preview');
+const capture = document.createElement('canvas');
+const captureContext = capture.getContext('2d', {willReadFrequently:true});
+let tracker = null, stream = null, running = false, busy = false;
+let callbackId = null, callbackUsesVideo = false, lastCaptureMs = -1;
+let inFlight = Promise.resolve();
+function status(text, error = false) { el('status').textContent = text; el('status').classList.toggle('error', error); }
+function labels() {
+ el('smoothnessValue').value = el('smoothness').value;
+ el('thresholdValue').value = Number(el('threshold').value).toFixed(2);
+ el('thresholdControl').hidden = el('product').value !== 'watch';
+}
+function lockSettings(locked) {
+ for (const id of ['tracking','smoothness','threshold']) el(id).disabled = locked;
+}
+function scheduleFrame() {
+ if (!running) return;
+ callbackUsesVideo = typeof video.requestVideoFrameCallback === 'function';
+ callbackId = callbackUsesVideo ? video.requestVideoFrameCallback((_now, metadata) => frame(metadata.mediaTime)) :
+  requestAnimationFrame(() => frame(video.currentTime));
+}
+function frame(mediaTime) {
+ callbackId = null;
+ if (!running || !tracker) return;
+ const timestamp = Math.round(mediaTime * 1000) + 1;
+ if (!video.videoWidth || timestamp <= lastCaptureMs) { scheduleFrame(); return; }
+ lastCaptureMs = timestamp;
+ inFlight = processFrame(timestamp);
+}
+async function processFrame(timestamp) {
+ const current = tracker;
+ try {
+  const width = video.videoWidth, height = video.videoHeight;
+  if (capture.width !== width || capture.height !== height) { capture.width = width; capture.height = height; }
+  captureContext.drawImage(video, 0, 0, width, height);
+  const pixels = captureContext.getImageData(0, 0, width, height);
+  // Ownership of the RGBA buffer transfers to the worker. Submit only one at a time.
+  const output = await current.processFrame({buffer:pixels.data.buffer,width,height,timestamp});
+  if (!running || current !== tracker) return;
+  if (output) {
+   if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+   // Pair this result with its exact captured frame, not the next live video frame.
+   canvas.getContext('2d').drawImage(capture, 0, 0);
+   el('result').textContent = JSON.stringify({timestamp:output.timestamp,detected:output.detected,
+    translation:output.translation,quaternion:output.quaternion}, null, 2);
+  }
+  scheduleFrame();
+ } catch (error) {
+  if (running && current === tracker) {
+   // Schedule cleanup after this pending frame settles; do not wait on yourself.
+   running = false;
+   setTimeout(() => stop().then(() => status(error.message || String(error), true)), 0);
+  }
+ }
+}
+async function stop() {
+ running = false;
+ if (callbackId !== null) {
+  if (callbackUsesVideo) video.cancelVideoFrameCallback(callbackId); else cancelAnimationFrame(callbackId);
+  callbackId = null;
+ }
+ const current = tracker; tracker = null;
+ const oldStream = stream; stream = null;
+ oldStream?.getTracks().forEach(track => track.stop()); video.srcObject = null;
+ await inFlight.catch(() => {});
+ try { if (current) { try { await current.deinitialize(); } finally { await current.delete(); } } }
+ finally {
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  el('result').textContent = 'Stopped';
+  el('start').disabled = false; el('stop').disabled = true;
+  el('product').disabled = false; el('license').disabled = false;
+  lockSettings(false); status('Stopped');
+ }
+}
+el('start').addEventListener('click', async () => {
+ if (running || busy) return;
+ const file = el('license').files[0];
+ if (!file) { status('Select the matching product license file.', true); return; }
+ if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { status('Use HTTPS or localhost to access the camera.', true); return; }
+ busy = true; el('start').disabled = true; el('product').disabled = true; el('license').disabled = true; lockSettings(true);
+ status('Initializing SDK…');
+ try {
+  const {default:createTrackingClient} = await import('./tracking-sdk/trackingClient.mjs');
+  tracker = await createTrackingClient(el('product').value);
+  await tracker.initialize(await file.text());
+  await tracker.setSmoothness(Number(el('smoothness').value));
+  await tracker.setTrackingEnabled(el('tracking').checked);
+  if (el('product').value === 'watch') await tracker.setDetectionThreshold(Number(el('threshold').value));
+  status('Requesting camera access…');
+  stream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:false});
+  video.srcObject = stream; await video.play();
+  lastCaptureMs = -1; running = true; el('stop').disabled = false; lockSettings(false); status('Running'); scheduleFrame();
+ } catch (error) {
+  try { await stop(); } catch { /* Keep the original initialization error visible. */ }
+  status(error.message || String(error), true);
+ } finally { busy = false; }
+});
+el('stop').addEventListener('click', async () => { el('stop').disabled = true; try { await stop(); } catch (error) { status(error.message || String(error),true); } });
+async function changeSetting(operation) {
+ labels();
+ const current = tracker;
+ if (!current || !running || busy) return;
+ busy = true; lockSettings(true);
+ try { await operation(current); }
+ catch (error) { status(error.message || String(error),true); }
+ finally { busy = false; if (tracker === current) lockSettings(false); }
+}
+el('tracking').addEventListener('change', () => changeSetting(client => client.setTrackingEnabled(el('tracking').checked)));
+el('smoothness').addEventListener('input',labels);
+el('smoothness').addEventListener('change', () => changeSetting(client => client.setSmoothness(Number(el('smoothness').value))));
+el('threshold').addEventListener('input',labels);
+el('threshold').addEventListener('change', () => changeSetting(client => client.setDetectionThreshold(Number(el('threshold').value))));
+el('product').addEventListener('change', labels);
+window.addEventListener('pagehide', () => { running = false; stream?.getTracks().forEach(track => track.stop()); });
+labels();
+</script>
+</body>
+</html>
